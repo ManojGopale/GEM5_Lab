@@ -1,0 +1,72 @@
+## Install vagrant
+## http://singularity.lbl.gov/install-mac
+
+/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+brew cask install virtualbox
+brew cask install vagrant
+brew cask install vagrant-manager
+
+########################################
+
+## Install singularity from stratch. Other method is direct if you want to follow the link
+## http://singularity.lbl.gov/install-mac
+
+mkdir singularity-2.4
+cd singularity-2.4
+vagrant init bento/ubuntu-16.04
+
+vagrant up --provider virtualbox
+
+# Run the necessary commands within the VM to install Singularity
+vagrant ssh -c /bin/sh <<EOF
+    sudo apt-get update
+    sudo apt-get -y install build-essential curl git sudo man vim autoconf libtool
+    git clone https://github.com/singularityware/singularity.git
+    cd singularity
+    ./autogen.sh
+    ./configure --prefix=/usr/local
+    make
+    sudo make install
+EOF
+
+vagrant ssh
+
+########################################
+
+## build using -s (sandbox) argument to install apps in the image
+## open shell using --writable to write to the image
+
+sudo singularity build -s ubuntu_test.simg docker://ubuntu:latest
+sudo singularity shell --writable ubuntu_test.simg
+
+########################################
+
+## Installing apps in the image
+apt-get update
+apt-get install wget -y
+apt-get install vim -y
+apt-get install bzip2 -y
+
+wget https://repo.continuum.io/archive/Anaconda3-5.1.0-Linux-x86_64.sh
+bash Anaconda3-5.1.0-Linux-x86_64.sh -f -b -p $HOME/anaconda
+export PATH="$HOME/anaconda/bin:$PATH"
+conda update conda -y
+pip install --upgrade tensorflow
+pip install keras
+conda update conda -y
+
+
+## Starting vagrant
+vagrant up --provider virtualbox ## Starts the vagrant
+vagrant ssh ## Starts singularity
+
+Ctrl + C to exit out of singularity
+
+vagrant halt ## To halt the vagrant and come out
+
+## Transfering files from hcp servers
+#From local machine to hpc servers
+scp -rp filenameordirectory NetId@filexfer.hpc.arizona.edu:subdirectory
+
+#From hpc to local machine
+scp -rp NetId@filexfer.hpc.arizona.edu:filenameordirectory .

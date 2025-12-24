@@ -1,0 +1,8 @@
+## The problem with earlier recipe was that the environment variable was not set when it was invoked during runtime.
+## Adding echo "export PATH="$HOME/anaconda/bin:$PATH"" >> $SINGULARITY_ENVIRONMENT 
+## resolved the issue. Now when the image is invoked the env variables are set accordingly.
+
+
+%setup": is where you might do actions for your container communicating with the host. Your host environment variables will be available here, as would any other variables you define in the section itself. The variables won't be passed beyond that.
+%environment: This will be variables that are used by your container at runtime, not during the building (bootstrap) process. So if you need the same variables available at both times, you need to set them here and in...
+%post: is the section that builds your container, and any environment variables you define in it are available. Variables in %environment are not, nor are %setup.

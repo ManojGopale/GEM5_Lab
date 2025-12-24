@@ -1,0 +1,48 @@
+## Source this script before you start building the image
+## This changes the symlinks from gem5 to this directory structure
+find /home/vagrant/gem5/* -type l -lname '/home/gem5/*' -printf 'ln -nsf "$(readlink "%p" | sed "s/\/home\/gem5/\/home\/vagrant\/gem5/")" "$(echo "%p")"\n' > changeSymLinks.sh
+
+changeSymLinks.sh 
+
+## This script changes the path within the files which are still /home/gem5/ to /home/vagrant/gem5/
+egrep -Ril "\/home\/gem5\/"  /home/vagrant/gem5/ | awk '{print "perl -pi -e 's/\\/home\\/gem5/\\/home\\/vagrant\\/gem5/g'" , " " , $1}' > change_insideFiles.sh
+## Add "" to s///g in the script after wards
+## had to change the path to /manojwork/gem5/ since when inside the singularity this is the directory structure
+change_insideFiles.sh
+
+sudo singularity build imgDir/gem5_v3_gem5_build.sif defDir/gem5.def
+
+## Install scons
+sudo apt install scons swig
+
+## Install gcc and g++
+sudo apt install gcc
+sudo apt install g++
+
+## python-dev installation
+sudo apt install python-dev
+
+## Install libtcmalloc.so if not found in new installation
+sudo apt install libgoogle-perftools-dev
+
+## From http://learning.gem5.org/book/part1/building.html
+sudo apt install build-essential git m4 scons zlib1g zlib1g-dev libprotobuf-dev protobuf-compiler libprotoc-dev libgoogle-perftools-dev python-dev python
+
+## Protobuf installation
+sudo apt-get install libprotobuf-dev python-protobuf protobuf-compiler libgoogle-perftools-dev
+
+##Export library path of libprotobuf
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/lib/x86_64-linux-gnu/
+
+##Install cross compiler for arm (https://launchpad.net/ubuntu/xenial/+package/gcc-5-arm-linux-gnueabi)
+sudo apt install gcc-5-arm-linux-gnueabi
+
+
+#### Commands to build gem5 inside the singularity
+
+#1. The paths are relative to the singularity imahe so /manojwork/gem5/ should be in all the paths before its copied
+# use change_insideFiles.sh script for this purpose
+
+egrep -Ril "\/home\/vagrant\/gem5" /manojwork/gem5/  > vagrantFileNAme.sh 
+## Add perl -pi -e in the file
+source vagrantFileNAme.sh ##906 changes, include .o files too
